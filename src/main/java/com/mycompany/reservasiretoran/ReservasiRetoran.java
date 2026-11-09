@@ -266,8 +266,7 @@ public class ReservasiRetoran {
                             System.out.println("Pilihan tidak valid!");
                         }
                         break;
-
-                        
+ 
                     case 7:
                         System.out.println("\n-- Transaksi Reservasi Member (Asosiasi) --");
                         System.out.print("Masukkan ID Member: ");
