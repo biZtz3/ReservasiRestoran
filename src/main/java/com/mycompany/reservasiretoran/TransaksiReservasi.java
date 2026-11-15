@@ -1,5 +1,8 @@
 package com.mycompany.reservasiretoran;
 
+import java.io.FileWriter;
+import java.io.IOException;
+
 public class TransaksiReservasi {
     public static void prosesTransaksi(Member member, Reservasi reservasi) {
         System.out.println("\n===== STRUK TRANSAKSI RESERVASI =====");
@@ -15,5 +18,18 @@ public class TransaksiReservasi {
             ((DapatPreOrder) reservasi).prosesPreOrder();
         }
         System.out.println("=====================================");
+        
+        
+        // MODUL 11: FILE I/O (WRITE), menulis riwayat transaksi ke file teks
+        // Parameter 'true' pada FileWriter berarti data ditambahkan (append), bukan menimpa
+        try {
+            FileWriter pipaTulis = new FileWriter("log_transaksi.txt", true);
+            String log = "Member: " + member.getNama() + " (" + member.getIdMember() + ")" + " | Reservasi: " + reservasi.getKodeReservasi() + " a.n. " + reservasi.getNamaPelanggan() + "\n";
+            pipaTulis.write(log);
+            pipaTulis.close();
+            System.out.println("-> [SYSTEM LOG] Transaksi dicatat ke file log_transaksi.txt");
+            } catch (IOException e) {
+                System.out.println("Peringatan: Gagal menulis log transaksi ke file. \" + e.getMessage()");
+            }
     }   
 }
