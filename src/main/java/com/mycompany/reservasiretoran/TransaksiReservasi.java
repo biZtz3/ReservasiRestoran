@@ -20,8 +20,8 @@ public class TransaksiReservasi {
         System.out.println("=====================================");
         
         
-        // MODUL 11: FILE I/O (WRITE), menulis riwayat transaksi ke file teks
-        // Parameter 'true' pada FileWriter berarti data ditambahkan (append), bukan menimpa
+        //FILE I/O (WRITE), menulis riwayat transaksi ke file teks
+        //Parameter 'true' pada FileWriter berarti data ditambahkan (append), bukan menimpa
         try {
             FileWriter pipaTulis = new FileWriter("log_transaksi.txt", true);
             String log = "Member: " + member.getNama() + " (" + member.getIdMember() + ")" + " | Reservasi: " + reservasi.getKodeReservasi() + " a.n. " + reservasi.getNamaPelanggan() + "\n";

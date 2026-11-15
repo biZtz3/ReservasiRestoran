@@ -57,18 +57,25 @@ public class ReservasiRetoran {
         Restoran restoranUtama = new Restoran("Restoran Nusantara");
         restoranUtama.bukaRestoran();
 
-        restoranUtama.tambahReservasi(new ReservasiMeja("Andi", 4, 12, 5, "Indoor"));
-        restoranUtama.tambahReservasi(new ReservasiMeja("Sinta", 2, 19, 12, "Outdoor"));
-        restoranUtama.tambahReservasi(new ReservasiAcara("Budi", 20, 18, "Ulang Tahun", "Paket B", 85000));
-        restoranUtama.tambahReservasi(new ReservasiAcara("Dewi", 12, 13, "Arisan", "Paket A", 65000));
-        restoranUtama.tambahReservasi(new ReservasiMeja("Rafi", 3, 19, 7, "Indoor"));
-        restoranUtama.tambahReservasi(new ReservasiVIP("Hendra", 8, 19, "VIP Anggrek", 3));
-        restoranUtama.tambahReservasi(new ReservasiVIP("Maya", 6, 12, "VIP Melati", 2));
+        //DESERIALIZATION otomatis, memuat data dari file di awal program
+        restoranUtama.muatDataDariFile();
 
-        // Data awal member (3 objek)
-        restoranUtama.tambahMember(new Member("MBR001", "Andi"));
-        restoranUtama.tambahMember(new Member("MBR002", "Sinta"));
-        restoranUtama.tambahMember(new Member("MBR003", "Hendra"));
+        // Data awal hanya dibuat jika belum ada data tersimpan (pertama kali dijalankan)
+        if (restoranUtama.getJumlahReservasi() == 0) {
+            System.out.println("-> Belum ada data tersimpan, memuat data awal contoh...");
+
+            restoranUtama.tambahReservasi(new ReservasiMeja("Andi", 4, 12, 5, "Indoor"));
+            restoranUtama.tambahReservasi(new ReservasiMeja("Sinta", 2, 19, 12, "Outdoor"));
+            restoranUtama.tambahReservasi(new ReservasiAcara("Budi", 20, 18, "Ulang Tahun", "Paket B", 85000));
+            restoranUtama.tambahReservasi(new ReservasiAcara("Dewi", 12, 13, "Arisan", "Paket A", 65000));
+            restoranUtama.tambahReservasi(new ReservasiMeja("Rafi", 3, 19, 7, "Indoor"));
+            restoranUtama.tambahReservasi(new ReservasiVIP("Hendra", 8, 19, "VIP Anggrek", 3));
+            restoranUtama.tambahReservasi(new ReservasiVIP("Maya", 6, 12, "VIP Melati", 2));
+
+            restoranUtama.tambahMember(new Member("MBR001", "Andi"));
+            restoranUtama.tambahMember(new Member("MBR002", "Sinta"));
+            restoranUtama.tambahMember(new Member("MBR003", "Hendra"));
+        }
 
         int pilihan = 0;
         do {
@@ -80,7 +87,10 @@ public class ReservasiRetoran {
             System.out.println("5. Aksi Khusus (Pre-Order / Pembatalan)");
             System.out.println("6. Kelola Member");
             System.out.println("7. Transaksi Member (Demo Association)");
-            System.out.println("8. Keluar");
+            System.out.println("8. Lihat Log Transaksi (File Teks)");
+            System.out.println("9. Simpan Data ke File (Serialization)");
+            System.out.println("10. Muat Data dari File (Deserialization)");
+            System.out.println("11. Keluar");
             System.out.print("Pilih menu: ");
 
             try {
@@ -266,7 +276,7 @@ public class ReservasiRetoran {
                             System.out.println("Pilihan tidak valid!");
                         }
                         break;
- 
+
                     case 7:
                         System.out.println("\n-- Transaksi Reservasi Member (Asosiasi) --");
                         System.out.print("Masukkan ID Member: ");
@@ -294,7 +304,24 @@ public class ReservasiRetoran {
                         }
                         break;
                     
+                    //membaca file teks
                     case 8:
+                        restoranUtama.bacaLogTransaksi();
+                        break;
+
+                    //Serialization (simpan manual)
+                    case 9:
+                        restoranUtama.simpanDataKeFile();
+                        break;
+
+                    //Deserialization (muat manual)
+                    case 10:
+                        restoranUtama.muatDataDariFile();
+                        break;
+
+                    case 11:
+                        System.out.println("Menyimpan sesi ke file sebelum keluar...");
+                        restoranUtama.simpanDataKeFile();
                         System.out.println("Terima kasih! Program selesai.");
                         break;
      
@@ -307,7 +334,7 @@ public class ReservasiRetoran {
             } catch (Exception e) {
                 System.out.println("\n[ERROR SISTEM] Terjadi kegagalan: " + e.getMessage());
             }
-        } while (pilihan != 8);
+        } while (pilihan != 11);
  
         input.close();
     }
