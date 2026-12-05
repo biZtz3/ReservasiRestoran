@@ -137,7 +137,8 @@ public class Restoran {
             Reservasi.setTotalReservasi(this.daftarReservasi.size());
 
             mesinPembangkit.close();
-            System.out.println("-> [SYSTEM LOG] Data berhasil dimuat (Deserialization): " + this.daftarReservasi.size() + " reservasi dan " + this.dataMember.size() + " member.");
+            System.out.println("-> [SYSTEM LOG] Data berhasil dimuat (Deserialization): " + this.daftarReservasi.size() 
+                    + " reservasi dan " + this.dataMember.size() + " member.");
         } catch (Exception e) {
             System.out.println("-> [SYSTEM ERROR] Gagal memuat data: " + e.getMessage());
         }
