@@ -39,7 +39,7 @@
                     com.mycompany.reservasiretoran.Launcher
                 </mainClass>
             </configuration>
-
+            
         </plugin>
 
     </plugins>
