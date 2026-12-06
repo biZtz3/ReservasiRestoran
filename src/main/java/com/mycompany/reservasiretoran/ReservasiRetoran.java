@@ -1,10 +1,45 @@
 package com.mycompany.reservasiretoran;
 
-import java.util.InputMismatchException;
-import java.util.Scanner;
+import javafx.application.Application;
+import javafx.geometry.*;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.*;
+import javafx.stage.Stage;
 
-public class ReservasiRetoran {
+// Class utama WAJIB mewarisi (extends) Application dari pustaka JavaFX
+public class ReservasiRetoran extends Application {
 
+    // Model utama dari tahap sebelumnya (tetap dipakai ulang)
+    private Restoran restoranUtama;
+
+    // Referensi Stage dan 2 Scene untuk perpindahan halaman
+    private Stage primaryStage;
+    private Scene sceneLogin;
+    private Scene sceneDashboard;
+
+    // Komponen Login
+    private TextField tfUsername;
+    private PasswordField pfPassword;
+    private Label lblPesanLogin;
+
+    // Komponen Dashboard yang perlu diperbarui secara dinamis
+    private Label lblPetugasAktif;
+    private Label lblStatistik;
+    private Label lblStatusBar;
+    private TextArea taDaftar;
+    private TextField tfCari;
+
+    // Komponen form Tambah Reservasi
+    private TextField tfNama;
+    private TextField tfJumlah;
+    private TextField tfJam;
+    private ComboBox<String> cbJenis;
+    private Label lblDetail;
+    private TextField tfDetail;
+
+    // Validasi input memakai throw dan throws
     static void validasiInput(String nama, int orang, int jam) throws Exception {
         if (nama.isEmpty()) {
             throw new Exception("Nama pelanggan tidak boleh kosong!");
@@ -16,326 +51,368 @@ public class ReservasiRetoran {
             throw new Exception("Jam operasional hanya 10 sampai 22!");
         }
     }
-    
-    static void prosesReservasi(Reservasi r) {
-        System.out.println("------------ PROSES RESERVASI ------------");
-        r.tampilkanInfo();
-        System.out.printf("Biaya yang harus dibayar : Rp%.0f%n", r.hitungBiaya());
-        System.out.println("------------------------------------------");
-    }
- 
-    static void prosesReservasi(Reservasi r, double diskonPersen) {
-        System.out.println("------------ PROSES RESERVASI ------------");
-        r.tampilkanInfo();
-        System.out.printf("Biaya sebelum diskon     : Rp%.0f%n", r.hitungBiaya());
-        System.out.printf("Diskon                   : %.0f persen%n", diskonPersen);
-        System.out.printf("Biaya setelah diskon     : Rp%.0f%n", r.hitungBiaya(diskonPersen));
-        System.out.println("------------------------------------------");
-    }
 
-    static void aksiPreOrder(Reservasi r) {
-        if (r instanceof DapatPreOrder) {
-            DapatPreOrder itemPreOrder = (DapatPreOrder) r;
-            itemPreOrder.prosesPreOrder();
-        } else {
-            System.out.println("-> Reservasi " + r.getKodeReservasi() + " tidak mendukung pre-order.");
-        }
-    }
+    @Override
+    public void start(Stage stage) {
+        this.primaryStage = stage;
 
-    static void aksiBatalkan(Reservasi r, String alasan) {
-        if (r instanceof DapatDiBatalkan) {
-            DapatDiBatalkan itemBisaBatal = (DapatDiBatalkan) r;
-            itemBisaBatal.batalkanReservasi(alasan);
-        } else {
-            System.out.println("-> Reservasi " + r.getKodeReservasi() + " tidak bisa dibatalkan.");
-        }
-    }
-
-    public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-
-        Restoran restoranUtama = new Restoran("Restoran Nusantara");
+        // Inisialisasi objek Restoran dan muat data biner (Deserialization Tahap 11)
+        restoranUtama = new Restoran("Restoran Nusantara");
         restoranUtama.bukaRestoran();
-
-        //DESERIALIZATION otomatis, memuat data dari file di awal program
         restoranUtama.muatDataDariFile();
 
-        // Data awal hanya dibuat jika belum ada data tersimpan (pertama kali dijalankan)
+        // Data awal hanya dibuat jika belum ada data tersimpan
         if (restoranUtama.getJumlahReservasi() == 0) {
-            System.out.println("-> Belum ada data tersimpan, memuat data awal contoh...");
-
-            restoranUtama.tambahReservasi(new ReservasiMeja("Andi", 4, 12, 5, "Indoor"));
-            restoranUtama.tambahReservasi(new ReservasiMeja("Sinta", 2, 19, 12, "Outdoor"));
-            restoranUtama.tambahReservasi(new ReservasiAcara("Budi", 20, 18, "Ulang Tahun", "Paket B", 85000));
-            restoranUtama.tambahReservasi(new ReservasiAcara("Dewi", 12, 13, "Arisan", "Paket A", 65000));
-            restoranUtama.tambahReservasi(new ReservasiMeja("Rafi", 3, 19, 7, "Indoor"));
-            restoranUtama.tambahReservasi(new ReservasiVIP("Hendra", 8, 19, "VIP Anggrek", 3));
-            restoranUtama.tambahReservasi(new ReservasiVIP("Maya", 6, 12, "VIP Melati", 2));
-
-            restoranUtama.tambahMember(new Member("MBR001", "Andi"));
-            restoranUtama.tambahMember(new Member("MBR002", "Sinta"));
-            restoranUtama.tambahMember(new Member("MBR003", "Hendra"));
+            isiDataAwal();
         }
 
-        int pilihan = 0;
-        do {
-            System.out.println("\n===== SISTEM RESERVASI RESTORAN =====");
-            System.out.println("1. Tambah Reservasi Baru");
-            System.out.println("2. Tampilkan Seluruh Reservasi");
-            System.out.println("3. Cari Reservasi");
-            System.out.println("4. Simulasi Proses Reservasi ");
-            System.out.println("5. Aksi Khusus (Pre-Order / Pembatalan)");
-            System.out.println("6. Kelola Member");
-            System.out.println("7. Transaksi Member (Demo Association)");
-            System.out.println("8. Lihat Log Transaksi (File Teks)");
-            System.out.println("9. Simpan Data ke File (Serialization)");
-            System.out.println("10. Muat Data dari File (Deserialization)");
-            System.out.println("11. Keluar");
-            System.out.print("Pilih menu: ");
+        // Membangun dua Scene berbeda
+        sceneLogin = buatSceneLogin();
+        sceneDashboard = buatSceneDashboard();
 
-            try {
-                pilihan = input.nextInt();
-                input.nextLine();
+        // === 1. PENGATURAN STAGE (WINDOW) ===
+        primaryStage.setTitle("Reservasi Restoran - Login Petugas");
+        primaryStage.setScene(sceneLogin);
+        primaryStage.setResizable(false);   // Ukuran dikunci khusus saat di halaman login
+        primaryStage.setMinWidth(420);
+        primaryStage.setMinHeight(320);
+        primaryStage.centerOnScreen();
 
-                switch (pilihan) {
-                    case 1:
-                        System.out.println("Jenis reservasi: 1. Meja  2. Acara  3.VIP");
-                        System.out.print("Pilih jenis: ");
-                        int jenis = input.nextInt();
-                        input.nextLine();
+        // Otomatis simpan data (Serialization) ketika jendela ditutup lewat tombol [X]
+        primaryStage.setOnCloseRequest(event -> {
+            restoranUtama.simpanDataKeFile();
+            System.out.println("Aplikasi ditutup. Data otomatis tersimpan.");
+        });
 
-                        if (jenis < 1 || jenis > 3) {
-                            System.out.println("Jenis tidak valid!");
-                            break;
-                        }
+        primaryStage.show();
+    }
 
-                        System.out.print("Nama pelanggan : ");
-                        String nama = input.nextLine();
-                        System.out.print("Jumlah orang   : ");
-                        int orang = input.nextInt();
-                        System.out.print("Jam (10-22)    : ");
-                        int jam = input.nextInt();
-                        input.nextLine();
+    private void isiDataAwal() {
+        // AGREGASI: objek dibuat di luar, lalu dimasukkan lewat method (7 reservasi dan 3 member)
+        restoranUtama.tambahReservasi(new ReservasiMeja("Andi", 4, 12, 5, "Indoor"));
+        restoranUtama.tambahReservasi(new ReservasiMeja("Sinta", 2, 19, 12, "Outdoor"));
+        restoranUtama.tambahReservasi(new ReservasiAcara("Budi", 20, 18, "Ulang Tahun", "Paket B", 85000));
+        restoranUtama.tambahReservasi(new ReservasiAcara("Dewi", 12, 13, "Arisan", "Paket A", 65000));
+        restoranUtama.tambahReservasi(new ReservasiMeja("Rafi", 3, 19, 7, "Indoor"));
+        restoranUtama.tambahReservasi(new ReservasiVIP("Hendra", 8, 19, "VIP Anggrek", 3));
+        restoranUtama.tambahReservasi(new ReservasiVIP("Maya", 6, 12, "VIP Melati", 2));
 
-                        validasiInput(nama, orang, jam);
+        restoranUtama.tambahMember(new Member("MBR001", "Andi"));
+        restoranUtama.tambahMember(new Member("MBR002", "Sinta"));
+        restoranUtama.tambahMember(new Member("MBR003", "Hendra"));
+    }
 
-                        if (jenis == 1) {
-                            System.out.print("Nomor meja (1-30): ");
-                            int meja = input.nextInt();
-                            input.nextLine();
-                            System.out.print("Area (Indoor/Outdoor): ");
-                            String area = input.nextLine();
-                            restoranUtama.tambahReservasi(new ReservasiMeja(nama, orang, jam, meja, area));
-                        } else if (jenis ==2){
-                            System.out.print("Jenis acara    : ");
-                            String acara = input.nextLine();
-                            System.out.print("Paket menu     : ");
-                            String paket = input.nextLine();
-                            System.out.print("Harga per orang: ");
-                            double harga = input.nextDouble();
-                            input.nextLine();
-                            restoranUtama.tambahReservasi(new ReservasiAcara(nama, orang, jam, acara, paket, harga));
-                        } else {
-                            System.out.print("Nama ruangan VIP : ");
-                            String ruangan = input.nextLine();
-                            System.out.print("Durasi (1-6 jam) : ");
-                            int durasi = input.nextInt();
-                            input.nextLine();
-                            restoranUtama.tambahReservasi(new ReservasiVIP(nama, orang, jam, ruangan, durasi));
-                        }
-                        System.out.println("Terimakasih, reservasi berhasil! (Total: " + restoranUtama.getJumlahReservasi() + ")");
-                        break;
+    // SCENE 1: HALAMAN LOGIN (Menggunakan VBox, GridPane, dan HBox)
+    private Scene buatSceneLogin() {
+        // LAYOUT 1: VBox sebagai wadah vertikal utama halaman Login
+        VBox rootLogin = new VBox(15);
+        rootLogin.setPadding(new Insets(25));
+        rootLogin.setAlignment(Pos.CENTER);
+        rootLogin.setStyle("-fx-background-color: #f4f6f9;");
 
-                    case 2:
-                        restoranUtama.lihatSemuaReservasi();
-                        break;
+        // CONTROLS: Label
+        Label lblJudul = new Label("LOGIN PETUGAS");
+        lblJudul.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        Label lblSub = new Label(restoranUtama.getNamaRestoran());
 
-                    case 3:
-                        System.out.println("Cari berdasarkan: 1. Nama  2. Jam");
-                        System.out.print("Pilih: ");
-                        int cari = input.nextInt();
-                        input.nextLine();
+        // LAYOUT 2: GridPane untuk form login (kolom 1 = Label, kolom 2 = isian)
+        GridPane formLogin = new GridPane();
+        formLogin.setHgap(10);
+        formLogin.setVgap(10);
+        formLogin.setAlignment(Pos.CENTER);
 
-                        try {
-                            if (cari == 1) {
-                                System.out.print("Masukkan nama: ");
-                                restoranUtama.cariReservasi(input.nextLine());
-                            } else if (cari == 2) {
-                                System.out.print("Masukkan jam: ");
-                                restoranUtama.cariReservasi(input.nextInt());
-                                input.nextLine();
-                            } else {
-                                System.out.println("Pilihan tidak valid!");
-                            }
-                        } catch (ReservasiTidakDitemukanException e) {
-                            System.out.println("Peringatan: " + e.getMessage());
-                        } finally {
-                            System.out.println("-> Sesi pencarian selesai dieksekusi.");
-                        }
-                        break;
+        // CONTROLS: TextField dan PasswordField
+        tfUsername = new TextField();
+        tfUsername.setPromptText("Masukkan username...");
+        pfPassword = new PasswordField();
+        pfPassword.setPromptText("Masukkan password...");
 
-                    case 4:
-                        if (restoranUtama.getJumlahReservasi() == 0) {
-                            System.out.println("Belum ada data reservasi.");
-                            break;
-                        }
-                        System.out.println("Simulasi: 1. Proses satu reservasi  2. Proses semua reservasi");
-                        System.out.print("Pilih: ");
-                        int mode = input.nextInt();
-                        input.nextLine();
-                        if (mode == 1) {
-                            System.out.print("Nomor urut reservasi (1-" + restoranUtama.getJumlahReservasi() + "): ");
-                            int nomor = input.nextInt();
-                            System.out.print("Diskon persen (0 jika tanpa diskon): ");
-                            double diskon = input.nextDouble();
-                            input.nextLine();
-                            if (nomor < 1 || nomor > restoranUtama.getJumlahReservasi()) {
-                                System.out.println("Nomor tidak valid!");
-                            } else if (diskon > 0) {
-                                prosesReservasi(restoranUtama.getReservasiInt(nomor - 1), diskon); 
-                            } else {
-                                prosesReservasi(restoranUtama.getReservasiInt(nomor - 1));        
-                            }
-                        } else if (mode == 2) {
-                            for (int i = 0; i < restoranUtama.getJumlahReservasi(); i++) {
-                                prosesReservasi(restoranUtama.getReservasiInt(i));
-                            }
-                        } else {
-                            System.out.println("Pilihan tidak valid!");
-                        }
-                        break;
+        formLogin.add(new Label("Username:"), 0, 0);
+        formLogin.add(tfUsername, 1, 0);
+        formLogin.add(new Label("Password:"), 0, 1);
+        formLogin.add(pfPassword, 1, 1);
 
-                    case 5:
-                        if (restoranUtama.getJumlahReservasi() == 0) {
-                            System.out.println("Belum ada data reservasi.");
-                            break;
-                        }
-                        System.out.println("Aksi khusus: 1. Pre-order menu  2. Batalkan reservasi  3. Coba semua aksi ke seluruh reservasi");
-                        System.out.print("Pilih: ");
-                        int aksi = input.nextInt();
-                        input.nextLine();
-                        if (aksi == 1 || aksi == 2) {
-                            System.out.print("Nomor urut reservasi (1-" + restoranUtama.getJumlahReservasi() + "): ");
-                            int urut = input.nextInt();
-                            input.nextLine();
-                            if (urut < 1 || urut > restoranUtama.getJumlahReservasi()) {
-                                System.out.println("Nomor tidak valid!");
-                            } else {
-                                restoranUtama.getReservasiInt(urut - 1).tampilkanInfo();
-                                if (aksi == 1) {
-                                    aksiPreOrder(restoranUtama.getReservasiInt(urut - 1));
-                                } else {
-                                    System.out.print("Alasan pembatalan: ");
-                                    String alasan = input.nextLine();
-                                    aksiBatalkan(restoranUtama.getReservasiInt(urut - 1), alasan);
-                                }
-                            }
-                        } else if (aksi == 3) {
-                            System.out.println("=========== SIMULASI AKSI KHUSUS ===========");
-                            for (int i = 0; i < restoranUtama.getJumlahReservasi(); i++) {
-                                restoranUtama.getReservasiInt(i).tampilkanInfo();
-                                aksiPreOrder(restoranUtama.getReservasiInt(i));
-                                aksiBatalkan(restoranUtama.getReservasiInt(i), "Pelanggan berhalangan hadir");
-                                System.out.println("---------------------------------------------");
-                            }
-                        } else {
-                            System.out.println("Pilihan tidak valid!");
-                        }
-                        break;
+        // LAYOUT 3: HBox untuk baris tombol
+        // CONTROLS: Button
+        Button btnMasuk = new Button("Masuk");
+        Button btnReset = new Button("Reset");
+        HBox barisTombol = new HBox(10, btnMasuk, btnReset);
+        barisTombol.setAlignment(Pos.CENTER);
 
-                    case 6:
-                        System.out.println("\n-- Kelola Member --");
-                        System.out.println("1. Tambah Member");
-                        System.out.println("2. Cari Member");
-                        System.out.println("3. Lihat Semua");
-                        System.out.print("Pilih: ");
-                        int menuMember = input.nextInt();
-                        input.nextLine();
+        lblPesanLogin = new Label("Petunjuk: username petugas, password resto123");
+        lblPesanLogin.setStyle("-fx-text-fill: gray;");
 
-                        if (menuMember == 1) {
-                            System.out.print("Masukkan ID Member: ");
-                            String idMember = input.nextLine();
-                            System.out.print("Masukkan Nama Member: ");
-                            String namaMember = input.nextLine();
+        // === EVENT: ActionEvent ===
+        btnMasuk.setOnAction(event -> prosesLogin());
+        pfPassword.setOnAction(event -> prosesLogin());   // tekan Enter di PasswordField
+        btnReset.setOnAction(event -> {
+            tfUsername.clear();
+            pfPassword.clear();
+            lblPesanLogin.setText("Petunjuk: username petugas, password resto123");
+            lblPesanLogin.setStyle("-fx-text-fill: gray;");
+        });
 
-                            if (idMember.isEmpty() || namaMember.isEmpty()) {
-                                throw new Exception("ID dan nama member tidak boleh kosong!");
-                            }
-                            if (restoranUtama.getMember(idMember) != null) {
-                                System.out.println("ID " + idMember + " sudah terdaftar atas nama " + restoranUtama.getMember(idMember).getNama() + ".");
-                            } else {
-                                restoranUtama.tambahMember(new Member(idMember, namaMember));
-                                System.out.println("Berhasil menambahkan member!");
-                            }
-                        } else if (menuMember == 2) {
-                            System.out.print("ID Member yang dicari: ");
-                            restoranUtama.cariMember(input.nextLine());
-                        } else if (menuMember == 3) {
-                            restoranUtama.lihatSemuaMember();
-                        } else {
-                            System.out.println("Pilihan tidak valid!");
-                        }
-                        break;
+        // === EVENT: MouseEvent (efek hover) ===
+        aturEfekHover(btnMasuk);
+        aturEfekHover(btnReset);
 
-                    case 7:
-                        System.out.println("\n-- Transaksi Reservasi Member (Asosiasi) --");
-                        System.out.print("Masukkan ID Member: ");
-                        String inputId = input.nextLine();
+        rootLogin.getChildren().addAll(lblJudul, lblSub, formLogin, barisTombol, lblPesanLogin);
+        return new Scene(rootLogin, 420, 320);
+    }
 
-                        Member pemesan = restoranUtama.getMember(inputId);
+    private void prosesLogin() {
+        String username = tfUsername.getText().trim();
+        String password = pfPassword.getText();
 
-                        if (pemesan == null) {
-                            System.out.println("Gagal: Member belum terdaftar!");
-                        } else if (restoranUtama.getJumlahReservasi() == 0) {
-                            System.out.println("Gagal: Belum ada reservasi yang bisa diproses.");
-                        } else {
-                            restoranUtama.lihatSemuaReservasi();
-                            System.out.print("Pilih nomor reservasi yang diproses: ");
-                            int noReservasi = input.nextInt() - 1;
-                            input.nextLine();
+        if (username.equals("petugas") && password.equals("resto123")) {
+            lblPetugasAktif.setText("Petugas aktif: " + username);
+            tampilkanSemuaReservasi();
+            tampilkanStatus("Login berhasil. Selamat datang, " + username + "!", true);
 
-                            if (noReservasi >= 0 && noReservasi < restoranUtama.getJumlahReservasi()) {
-                                Reservasi itemReservasi = restoranUtama.getReservasiInt(noReservasi);
+            // PERPINDAHAN SCENE: ganti Scene di dalam Stage yang sama
+            primaryStage.setTitle("Reservasi Restoran - Dashboard");
+            primaryStage.setScene(sceneDashboard);
+            primaryStage.setResizable(true);    // jendela boleh diubah ukurannya di Dashboard
+            primaryStage.setMinWidth(850);
+            primaryStage.setMinHeight(550);
+            primaryStage.setWidth(900);
+            primaryStage.setHeight(600);
+            primaryStage.centerOnScreen();
 
-                                TransaksiReservasi.prosesTransaksi(pemesan, itemReservasi);
-                            } else {
-                                System.out.println("Nomor reservasi tidak valid!");
-                            }
-                        }
-                        break;
-                    
-                    //membaca file teks
-                    case 8:
-                        restoranUtama.bacaLogTransaksi();
-                        break;
+            tfUsername.clear();
+            pfPassword.clear();
+        } else {
+            lblPesanLogin.setText("Login gagal! Username atau password salah.");
+            lblPesanLogin.setStyle("-fx-text-fill: red;");
+            pfPassword.clear();
+        }
+    }
 
-                    //Serialization (simpan manual)
-                    case 9:
-                        restoranUtama.simpanDataKeFile();
-                        break;
+    private void kembaliKeLogin() {
+        primaryStage.setTitle("Reservasi Restoran - Login Petugas");
+        primaryStage.setScene(sceneLogin);
+        primaryStage.setResizable(false);
+        primaryStage.setMinWidth(420);
+        primaryStage.setMinHeight(320);
+        primaryStage.setWidth(420);
+        primaryStage.setHeight(320);
+        primaryStage.centerOnScreen();
 
-                    //Deserialization (muat manual)
-                    case 10:
-                        restoranUtama.muatDataDariFile();
-                        break;
+        lblPesanLogin.setText("Anda sudah logout. Silakan login kembali.");
+        lblPesanLogin.setStyle("-fx-text-fill: gray;");
+    }
 
-                    case 11:
-                        System.out.println("Menyimpan sesi ke file sebelum keluar...");
-                        restoranUtama.simpanDataKeFile();
-                        System.out.println("Terima kasih! Program selesai.");
-                        break;
-     
-                    default:
-                        System.out.println("Menu tidak tersedia!");
-                }
-            } catch (InputMismatchException e) {
-                System.out.println("\n[ERROR INPUT] Input tidak valid! Anda harus memasukkan angka.");
-                input.nextLine();
-            } catch (Exception e) {
-                System.out.println("\n[ERROR SISTEM] Terjadi kegagalan: " + e.getMessage());
+    // SCENE 2: DASHBOARD UTAMA (BorderPane + VBox + HBox + GridPane)
+    private Scene buatSceneDashboard() {
+        // LAYOUT 4: BorderPane sebagai kerangka utama (Top, Left, Center, Bottom)
+        BorderPane rootDashboard = new BorderPane();
+
+        // ----- TOP: navbar (HBox) -----
+        Label lblJudulApp = new Label("RESERVASI " + restoranUtama.getNamaRestoran().toUpperCase());
+        lblJudulApp.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
+        lblPetugasAktif = new Label("Petugas aktif: -");
+        lblPetugasAktif.setStyle("-fx-text-fill: white;");
+        Button btnLogout = new Button("Logout");
+
+        HBox navbar = new HBox(25, lblJudulApp, lblPetugasAktif, btnLogout);
+        navbar.setPadding(new Insets(12));
+        navbar.setAlignment(Pos.CENTER_LEFT);
+        navbar.setStyle("-fx-background-color: #2c3e50;");
+        rootDashboard.setTop(navbar);
+
+        // ----- LEFT: sidebar menu (VBox) -----
+        Label lblMenu = new Label("MENU");
+        lblMenu.setStyle("-fx-font-weight: bold;");
+        Button btnReservasi = new Button("Daftar Reservasi");
+        Button btnMember = new Button("Daftar Member");
+        Button btnSimpan = new Button("Simpan Data");
+        btnReservasi.setPrefWidth(150);
+        btnMember.setPrefWidth(150);
+        btnSimpan.setPrefWidth(150);
+        lblStatistik = new Label();
+
+        VBox sidebar = new VBox(10, lblMenu, btnReservasi, btnMember, btnSimpan, lblStatistik);
+        sidebar.setPadding(new Insets(15));
+        sidebar.setPrefWidth(180);
+        sidebar.setStyle("-fx-background-color: #ecf0f1;");
+        rootDashboard.setLeft(sidebar);
+
+        // ----- CENTER: bar pencarian + daftar + form tambah -----
+        // Bar pencarian (HBox)
+        tfCari = new TextField();
+        tfCari.setPromptText("Cari nama pelanggan (live search)...");
+        tfCari.setPrefWidth(320);
+        HBox barCari = new HBox(10, new Label("Cari:"), tfCari);
+        barCari.setAlignment(Pos.CENTER_LEFT);
+
+        // CONTROLS: TextArea untuk menampilkan daftar (hanya baca)
+        taDaftar = new TextArea();
+        taDaftar.setEditable(false);
+        taDaftar.setPrefHeight(260);
+
+        // Form Tambah Reservasi (GridPane)
+        Label lblFormJudul = new Label("Tambah Reservasi Baru");
+        lblFormJudul.setStyle("-fx-font-weight: bold;");
+
+        tfNama = new TextField();
+        tfJumlah = new TextField();
+        tfJam = new TextField();
+        // CONTROLS: ComboBox sebagai pemilih jenis reservasi
+        cbJenis = new ComboBox<>();
+        cbJenis.getItems().addAll("Meja", "Acara", "VIP");
+        cbJenis.setValue("Meja");
+        lblDetail = new Label("Nomor Meja:");
+        tfDetail = new TextField();
+        Button btnTambah = new Button("Tambah Reservasi");
+
+        GridPane formTambah = new GridPane();
+        formTambah.setHgap(10);
+        formTambah.setVgap(8);
+        formTambah.add(new Label("Nama Pelanggan:"), 0, 0);
+        formTambah.add(tfNama, 1, 0);
+        formTambah.add(new Label("Jumlah Orang:"), 2, 0);
+        formTambah.add(tfJumlah, 3, 0);
+        formTambah.add(new Label("Jam (10-22):"), 0, 1);
+        formTambah.add(tfJam, 1, 1);
+        formTambah.add(new Label("Jenis:"), 2, 1);
+        formTambah.add(cbJenis, 3, 1);
+        formTambah.add(lblDetail, 0, 2);
+        formTambah.add(tfDetail, 1, 2);
+        formTambah.add(btnTambah, 3, 2);
+
+        VBox centerBox = new VBox(10, barCari, taDaftar, lblFormJudul, formTambah);
+        centerBox.setPadding(new Insets(15));
+        rootDashboard.setCenter(centerBox);
+
+        // ----- BOTTOM: status bar (HBox) -----
+        lblStatusBar = new Label("Siap.");
+        HBox statusBar = new HBox(lblStatusBar);
+        statusBar.setPadding(new Insets(8));
+        statusBar.setStyle("-fx-background-color: #bdc3c7;");
+        rootDashboard.setBottom(statusBar);
+
+        // =================== EVENT HANDLER ===================
+        // --- ActionEvent: klik tombol ---
+        btnReservasi.setOnAction(event -> {
+            tampilkanSemuaReservasi();
+            tampilkanStatus("Menampilkan seluruh reservasi.", true);
+        });
+        btnMember.setOnAction(event -> {
+            taDaftar.setText(restoranUtama.getSemuaMemberTeks());
+            tampilkanStatus("Menampilkan daftar member (" + restoranUtama.getJumlahMember() + " member).", true);
+        });
+        btnSimpan.setOnAction(event -> {
+            restoranUtama.simpanDataKeFile();
+            tampilkanStatus("Data berhasil disimpan ke data_restoran.dat", true);
+        });
+        btnLogout.setOnAction(event -> kembaliKeLogin());
+
+        // --- ActionEvent: pilihan ComboBox mengubah label isian detail ---
+        cbJenis.setOnAction(event -> {
+            String jenis = cbJenis.getValue();
+            if (jenis.equals("Meja")) {
+                lblDetail.setText("Nomor Meja:");
+            } else if (jenis.equals("Acara")) {
+                lblDetail.setText("Jenis Acara:");
+            } else {
+                lblDetail.setText("Nama Ruangan:");
             }
-        } while (pilihan != 11);
- 
-        input.close();
+        });
+
+        // --- ActionEvent: tombol Tambah Reservasi (terhubung ke model) ---
+        btnTambah.setOnAction(event -> tambahReservasiDariForm());
+
+        // --- KeyEvent: live search setiap huruf diketik ---
+        tfCari.setOnKeyReleased(event -> {
+            taDaftar.setText(restoranUtama.cariReservasiLiveTeks(tfCari.getText()));
+            tampilkanStatus("Pencarian: \"" + tfCari.getText() + "\"", true);
+        });
+
+        // --- KeyEvent: shortcut tombol ESC untuk menghapus pencarian ---
+        tfCari.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                tfCari.clear();
+                tampilkanSemuaReservasi();
+                tampilkanStatus("Pencarian dihapus (ESC).", true);
+            }
+        });
+
+        // --- MouseEvent: double-click pada daftar memuat ulang data ---
+        taDaftar.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                tampilkanSemuaReservasi();
+                tampilkanStatus("Double-click: daftar reservasi dimuat ulang.", true);
+            }
+        });
+
+        // --- MouseEvent: efek hover pada tombol ---
+        aturEfekHover(btnReservasi);
+        aturEfekHover(btnMember);
+        aturEfekHover(btnSimpan);
+        aturEfekHover(btnTambah);
+        aturEfekHover(btnLogout);
+
+        tampilkanSemuaReservasi();
+        return new Scene(rootDashboard, 900, 600);
+    }
+
+    // Membaca isian form, memvalidasi, lalu menambah objek ke model Restoran
+    private void tambahReservasiDariForm() {
+        try {
+            String nama = tfNama.getText().trim();
+            int orang = Integer.parseInt(tfJumlah.getText().trim());
+            int jam = Integer.parseInt(tfJam.getText().trim());
+            String detail = tfDetail.getText().trim();
+
+            validasiInput(nama, orang, jam);
+
+            String jenis = cbJenis.getValue();
+            if (jenis.equals("Meja")) {
+                int meja = Integer.parseInt(detail);
+                restoranUtama.tambahReservasi(new ReservasiMeja(nama, orang, jam, meja, "Indoor"));
+            } else if (jenis.equals("Acara")) {
+                restoranUtama.tambahReservasi(new ReservasiAcara(nama, orang, jam, detail, "Paket A", 50000));
+            } else {
+                restoranUtama.tambahReservasi(new ReservasiVIP(nama, orang, jam, detail, 1));
+            }
+
+            tampilkanSemuaReservasi();
+            tampilkanStatus("Reservasi atas nama " + nama + " berhasil ditambahkan.", true);
+
+            tfNama.clear();
+            tfJumlah.clear();
+            tfJam.clear();
+            tfDetail.clear();
+        } catch (NumberFormatException e) {
+            tampilkanStatus("Error: jumlah orang, jam, dan nomor meja harus berupa angka!", false);
+        } catch (Exception e) {
+            tampilkanStatus("Error: " + e.getMessage(), false);
+        }
+    }
+
+    // ---------- Method helper ----------
+    private void tampilkanSemuaReservasi() {
+        taDaftar.setText(restoranUtama.getSemuaReservasiTeks());
+        lblStatistik.setText("Total reservasi: " + restoranUtama.getJumlahReservasi()
+                + "\nTotal member: " + restoranUtama.getJumlahMember());
+    }
+
+    private void tampilkanStatus(String pesan, boolean sukses) {
+        lblStatusBar.setText(pesan);
+        if (sukses) {
+            lblStatusBar.setStyle("-fx-text-fill: #1e6b34;");
+        } else {
+            lblStatusBar.setStyle("-fx-text-fill: #c0392b;");
+        }
+    }
+
+    private void aturEfekHover(Button tombol) {
+        tombol.setOnMouseEntered(event -> tombol.setStyle("-fx-background-color: #3498db; -fx-text-fill: white;"));
+        tombol.setOnMouseExited(event -> tombol.setStyle(""));
+    }
+
+    // Titik awal program: launch() menginisialisasi JavaFX dan memanggil start()
+    public static void main(String[] args) {
+        launch(args);
     }
 }

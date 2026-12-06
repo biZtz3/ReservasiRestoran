@@ -2,8 +2,9 @@ package com.mycompany.reservasiretoran;
 
 import java.io.Serializable;
 
-//Implements Serializable agar objek bisa disimpan ke file.
-//Semua subclass (Meja, Acara, VIP) otomatis ikut mewarisi kemampuan ini.
+//class diubah menjadi abstract class
+//WAJIB implements Serializable agar objek bisa disimpan ke file.
+// Semua subclass (Meja, Acara, VIP) otomatis ikut mewarisi kemampuan ini.
 public abstract class Reservasi implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -34,7 +35,7 @@ public abstract class Reservasi implements Serializable {
     public int getJam() { return jam; }
     public static int getTotalReservasi() { return totalReservasi; }
 
-    //Variabel static tidak ikut di-serialize, jadi diatur ulang saat memuat data
+    // MODUL 11: variabel static tidak ikut di-serialize, jadi diatur ulang saat memuat data
     public static void setTotalReservasi(int total) { totalReservasi = total; }
 
     
@@ -77,6 +78,11 @@ public abstract class Reservasi implements Serializable {
         System.out.printf("%-9s | %-15s | %2d orang | Jam %02d:00%n", kodeReservasi, namaPelanggan, jumlahOrang, jam);
     }
 
+    //mengembalikan info reservasi dalam bentuk String agar bisa ditampilkan di GUI (TextArea)
+    public String getInfoTeks() {
+        return String.format("%s | %s | %d orang | Jam %02d:00", kodeReservasi, namaPelanggan, jumlahOrang, jam);
+    }
+
+    //ABSTRACT METHOD (tanpa isi, wajib di-override oleh semua subclass)
     public abstract void tampilkanKetentuan();
-    
 }

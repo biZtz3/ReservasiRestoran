@@ -10,19 +10,22 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 
-
+// MODUL 10: class INDUK pengelola sistem
 public class Restoran {
     private String namaRestoran;
 
+    // KOMPOSISI: Restoran memiliki dan mengontrol AreaMakan
     private AreaMakan areaIndoor;
     private AreaMakan areaOutdoor;
 
+    // AGREGASI: Restoran menampung objek Reservasi dan Member yang dibuat di luar
     private ArrayList<Reservasi> daftarReservasi;
     private HashMap<String, Member> dataMember;
 
     public Restoran(String namaRestoran) {
         this.namaRestoran = namaRestoran;
 
+        // Komposisi: objek AreaMakan dibuat (new) di dalam constructor
         this.areaIndoor = new AreaMakan("Area Indoor", 60);
         this.areaOutdoor = new AreaMakan("Area Outdoor", 30);
 
@@ -36,6 +39,7 @@ public class Restoran {
         areaOutdoor.bukaArea();
     }
 
+    // ---------- AGREGASI: Reservasi (ArrayList) ----------
     public void tambahReservasi(Reservasi r) {
         daftarReservasi.add(r);
     }
@@ -81,6 +85,7 @@ public class Restoran {
         }
     }
 
+    // ---------- AGREGASI: Member (HashMap) ----------
     public void tambahMember(Member m) {
         dataMember.put(m.getIdMember(), m);
     }
@@ -100,12 +105,13 @@ public class Restoran {
         }
     }
 
-    //FITUR SERIALIZATION (MEMBEKUKAN OBJEK KE FILE)
+    // ---------- MODUL 11: FITUR SERIALIZATION (MEMBEKUKAN OBJEK KE FILE) ----------
     public void simpanDataKeFile() {
         try {
             FileOutputStream fileKeluar = new FileOutputStream("data_restoran.dat");
             ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
 
+            // Seluruh ArrayList dan HashMap dibekukan sekaligus
             mesinPembeku.writeObject(this.daftarReservasi);
             mesinPembeku.writeObject(this.dataMember);
 
@@ -116,7 +122,7 @@ public class Restoran {
         }
     }
 
-    //FITUR DESERIALIZATION (MENGHIDUPKAN OBJEK DARI FILE)
+    // ---------- MODUL 11: FITUR DESERIALIZATION (MENGHIDUPKAN OBJEK DARI FILE) ----------
     @SuppressWarnings("unchecked")
     public void muatDataDariFile() {
         try {
@@ -129,22 +135,22 @@ public class Restoran {
             FileInputStream fileMasuk = new FileInputStream(cekFile);
             ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
 
-            //Merakit kembali byte menjadi ArrayList dan HashMap (urutannya sama seperti saat disimpan)
+            // Merakit kembali byte menjadi ArrayList dan HashMap (urutannya sama seperti saat disimpan)
             this.daftarReservasi = (ArrayList<Reservasi>) mesinPembangkit.readObject();
             this.dataMember = (HashMap<String, Member>) mesinPembangkit.readObject();
 
-            //Variabel static tidak ikut di-serialize, jadi diatur ulang agar kode RSV melanjutkan
+            // Variabel static tidak ikut di-serialize, jadi diatur ulang agar kode RSV melanjutkan
             Reservasi.setTotalReservasi(this.daftarReservasi.size());
 
             mesinPembangkit.close();
-            System.out.println("-> [SYSTEM LOG] Data berhasil dimuat (Deserialization): " + this.daftarReservasi.size() 
-                    + " reservasi dan " + this.dataMember.size() + " member.");
+            System.out.println("-> [SYSTEM LOG] Data berhasil dimuat (Deserialization): "
+                    + this.daftarReservasi.size() + " reservasi dan " + this.dataMember.size() + " member.");
         } catch (Exception e) {
             System.out.println("-> [SYSTEM ERROR] Gagal memuat data: " + e.getMessage());
         }
     }
 
-    //FITUR MEMBACA FILE TEKS (READ)
+    // ---------- MODUL 11: FITUR MEMBACA FILE TEKS (READ) ----------
     public void bacaLogTransaksi() {
         System.out.println("\n--- Riwayat Log Transaksi ---");
         try {
@@ -164,7 +170,57 @@ public class Restoran {
         }
     }
 
-    //Getter
+    // ---------- MODUL 13: METHOD HELPER UNTUK GUI ----------
+    public String getNamaRestoran() { return this.namaRestoran; }
+    public int getJumlahMember() { return dataMember.size(); }
+
+    // Mengembalikan seluruh daftar reservasi sebagai String untuk ditampilkan di GUI
+    public String getSemuaReservasiTeks() {
+        if (daftarReservasi.isEmpty()) {
+            return "Belum ada reservasi yang tersimpan.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarReservasi.size(); i++) {
+            sb.append(i + 1).append(". ")
+                    .append(daftarReservasi.get(i).getInfoTeks())
+                    .append("\n");
+        }
+        return sb.toString();
+    }
+
+    // Pencarian real-time (Live Search) untuk KeyEvent di GUI
+    public String cariReservasiLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaReservasiTeks();
+        }
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        for (Reservasi r : daftarReservasi) {
+            if (r.getNamaPelanggan().toLowerCase().contains(kataKunci.trim().toLowerCase())) {
+                sb.append(nomor++).append(". ").append(r.getInfoTeks()).append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada reservasi yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
+    }
+
+    // Mengembalikan seluruh data member sebagai String untuk ditampilkan di GUI
+    public String getSemuaMemberTeks() {
+        if (dataMember.isEmpty()) {
+            return "Belum ada member terdaftar.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Member m : dataMember.values()) {
+            sb.append("- ID: ").append(m.getIdMember())
+                    .append(" | Nama: ").append(m.getNama())
+                    .append("\n");
+        }
+        return sb.toString();
+    }
+
+    // ---------- Getter ----------
     public Member getMember(String id) { return dataMember.get(id); }
     public Reservasi getReservasiInt(int index) { return daftarReservasi.get(index); }
     public int getJumlahReservasi() { return daftarReservasi.size(); }

@@ -1,7 +1,7 @@
 package com.mycompany.reservasiretoran;
 
-//implements satu interface (DapatPreOrder)
-public class ReservasiAcara extends Reservasi implements DapatPreOrder{ //acara bisa ulang tahun, arisan, dll
+//implements 1 interface (DapatPreOrder)
+public class ReservasiAcara extends Reservasi implements DapatPreOrder { //acara bisa ulang tahun, arisan, dll
     private String jenisAcara;
     private String paketMenu;
     private double hargaPerOrang;
@@ -52,16 +52,23 @@ public class ReservasiAcara extends Reservasi implements DapatPreOrder{ //acara 
         System.out.printf("-> Acara | %s | %s @Rp%,.0f | DP 30%% Rp%,.0f%n",
                 jenisAcara, paketMenu, hargaPerOrang, hitungBiaya());
     }
-    
+
+    // MODUL 13: override getInfoTeks() untuk tampilan GUI
+    @Override
+    public String getInfoTeks() {
+        return super.getInfoTeks() + String.format(" | [Acara] %s | %s | DP 30%% Rp%,.0f",
+                jenisAcara, paketMenu, hitungBiaya());
+    }
+
     //override abstract method dari superclass
     @Override
-    public void tampilkanKetentuan(){
+    public void tampilkanKetentuan() {
         System.out.println("-> Ketentuan Acara: DP 30% dibayar di muka, sisanya dilunasi di hari acara.");
     }
-    
+
     //override method dari interface DapatPreOrder
     @Override
-    public void prosesPreOrder(){
-        System.out.println("-> [PRE-ORDER] \" + paketMenu + \" untuk acara \" + jenisAcara + \" disiapkan dapur sebelum acara.");
-    }   
+    public void prosesPreOrder() {
+        System.out.println("-> [PRE-ORDER] " + paketMenu + " untuk acara " + jenisAcara + " disiapkan dapur sebelum acara.");
+    }
 }
