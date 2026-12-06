@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 
-// MODUL 10: class INDUK pengelola sistem
+// Class INDUK pengelola sistem
 public class Restoran {
     private String namaRestoran;
 
@@ -105,7 +105,7 @@ public class Restoran {
         }
     }
 
-    // ---------- MODUL 11: FITUR SERIALIZATION (MEMBEKUKAN OBJEK KE FILE) ----------
+    // ---------- FITUR SERIALIZATION (MEMBEKUKAN OBJEK KE FILE) ----------
     public void simpanDataKeFile() {
         try {
             FileOutputStream fileKeluar = new FileOutputStream("data_restoran.dat");
@@ -122,7 +122,7 @@ public class Restoran {
         }
     }
 
-    // ---------- MODUL 11: FITUR DESERIALIZATION (MENGHIDUPKAN OBJEK DARI FILE) ----------
+    // ---------- FITUR DESERIALIZATION (MENGHIDUPKAN OBJEK DARI FILE) ----------
     @SuppressWarnings("unchecked")
     public void muatDataDariFile() {
         try {
@@ -140,7 +140,15 @@ public class Restoran {
             this.dataMember = (HashMap<String, Member>) mesinPembangkit.readObject();
 
             // Variabel static tidak ikut di-serialize, jadi diatur ulang agar kode RSV melanjutkan
-            Reservasi.setTotalReservasi(this.daftarReservasi.size());
+            // Ambil nomor kode terbesar (bukan jumlah data), karena data bisa saja sudah ada yang dihapus
+            int kodeTerbesar = 0;
+            for (Reservasi r : this.daftarReservasi) {
+                int nomorKode = Integer.parseInt(r.getKodeReservasi().substring(4));
+                if (nomorKode > kodeTerbesar) {
+                    kodeTerbesar = nomorKode;
+                }
+            }
+            Reservasi.setTotalReservasi(kodeTerbesar);
 
             mesinPembangkit.close();
             System.out.println("-> [SYSTEM LOG] Data berhasil dimuat (Deserialization): "
@@ -150,7 +158,7 @@ public class Restoran {
         }
     }
 
-    // ---------- MODUL 11: FITUR MEMBACA FILE TEKS (READ) ----------
+    // ---------- FITUR MEMBACA FILE TEKS (READ) ----------
     public void bacaLogTransaksi() {
         System.out.println("\n--- Riwayat Log Transaksi ---");
         try {
@@ -197,7 +205,9 @@ public class Restoran {
         int nomor = 1;
         for (Reservasi r : daftarReservasi) {
             if (r.getNamaPelanggan().toLowerCase().contains(kataKunci.trim().toLowerCase())) {
-                sb.append(nomor++).append(". ").append(r.getInfoTeks()).append("\n");
+                sb.append(nomor++).append(". ")
+                        .append(r.getInfoTeks())
+                        .append("\n");
             }
         }
         if (sb.length() == 0) {
@@ -215,7 +225,74 @@ public class Restoran {
         for (Member m : dataMember.values()) {
             sb.append("- ID: ").append(m.getIdMember())
                     .append(" | Nama: ").append(m.getNama())
+                    .append(" | Email: ").append(m.getEmail())
                     .append("\n");
+        }
+        return sb.toString();
+    }
+
+    // ---------- MODUL 14: METHOD HELPER UNTUK FORM, HAPUS, DAN DIALOG ----------
+    // Baris untuk ListView, dengan filter nama (kataKunci kosong = tampilkan semua)
+    public ArrayList<String> getBarisReservasi(String kataKunci) {
+        ArrayList<String> baris = new ArrayList<>();
+        for (Reservasi r : daftarReservasi) {
+            if (kataKunci == null || kataKunci.trim().isEmpty()
+                    || r.getNamaPelanggan().toLowerCase().contains(kataKunci.trim().toLowerCase())) {
+                baris.add(r.getInfoTeks());
+            }
+        }
+        return baris;
+    }
+
+    public Reservasi cariReservasiByKode(String kode) throws ReservasiTidakDitemukanException {
+        for (Reservasi r : daftarReservasi) {
+            if (r.getKodeReservasi().equals(kode)) {
+                return r;
+            }
+        }
+        throw new ReservasiTidakDitemukanException("Reservasi dengan kode " + kode + " tidak ditemukan.");
+    }
+
+    public void hapusReservasi(String kode) throws ReservasiTidakDitemukanException {
+        Reservasi target = cariReservasiByKode(kode);
+        daftarReservasi.remove(target);
+    }
+
+    // Pilihan untuk ComboBox dan ChoiceDialog, contoh: "RSV-001 - Andi"
+    public ArrayList<String> getDaftarPilihanReservasi() {
+        ArrayList<String> pilihan = new ArrayList<>();
+        for (Reservasi r : daftarReservasi) {
+            pilihan.add(r.getKodeReservasi() + " - " + r.getNamaPelanggan());
+        }
+        return pilihan;
+    }
+
+    public ArrayList<String> getDaftarPilihanMember() {
+        ArrayList<String> pilihan = new ArrayList<>();
+        for (Member m : dataMember.values()) {
+            pilihan.add(m.getIdMember() + " - " + m.getNama());
+        }
+        return pilihan;
+    }
+
+    // Membaca log_transaksi.txt dan mengembalikannya sebagai String untuk TextArea
+    public String bacaLogTransaksiTeks() {
+        File fileLog = new File("log_transaksi.txt");
+        if (!fileLog.exists()) {
+            return "Belum ada log transaksi restoran.";
+        }
+        StringBuilder sb = new StringBuilder();
+        try {
+            Scanner mesinBaca = new Scanner(fileLog);
+            while (mesinBaca.hasNextLine()) {
+                sb.append(mesinBaca.nextLine()).append("\n");
+            }
+            mesinBaca.close();
+        } catch (FileNotFoundException e) {
+            return "Gagal membuka file log.";
+        }
+        if (sb.length() == 0) {
+            return "Log transaksi masih kosong.";
         }
         return sb.toString();
     }
